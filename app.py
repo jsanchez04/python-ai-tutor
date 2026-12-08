@@ -1,4 +1,5 @@
 import os
+import time
 import streamlit as st
 from dotenv import load_dotenv
 from google import genai
@@ -9,7 +10,12 @@ load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 # Model configuration (Gemini 3.8 Flash standard paid-tier rates for cost analysis)
-FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"]
+FALLBACK_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash"
+]
 INPUT_COST_PER_1M = 0.30   # $0.30 per 1M input tokens (gemini-3.5-flash-lite)
 OUTPUT_COST_PER_1M = 2.50  # $2.50 per 1M output tokens (gemini-3.5-flash-lite)
 
@@ -140,6 +146,7 @@ if user_input := st.chat_input("Ask a Python question, paste code to debug, or r
                     break
                 except Exception as e:
                     last_error = e
+                    time.sleep(1.5)
                     continue
 
             if response is None:
