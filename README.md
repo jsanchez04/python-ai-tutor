@@ -1,6 +1,6 @@
 # 🐍 PyTutor: Introductory Python AI Tutor
 
-**PyTutor** is a conversational AI tutoring web application built for introductory Python (CS1) students. Powered by the **Google Gemini API** and **Streamlit**, it provides structured, beginner-friendly explanations, annotated code examples, syntax/logic debugging, practice exercises, and constructive feedback—alongside real-time tokenization and API cost tracking.
+**PyTutor** is a conversational AI tutoring web application built for introductory Python students. Powered by the **Google Gemini API** and **Streamlit**, it provides structured, beginner-friendly explanations, annotated code examples, syntax/logic debugging, practice exercises, and constructive feedback, along with real-time tokenization and API cost tracking.
 
 ---
 
