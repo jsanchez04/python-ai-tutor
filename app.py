@@ -9,9 +9,9 @@ load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 # Model configuration (Gemini 3.8 Flash standard paid-tier rates for cost analysis)
-MODEL_NAME = "gemini-2.5-flash-lite"
-INPUT_COST_PER_1M = 0.75   # $0.75 per 1M input tokens
-OUTPUT_COST_PER_1M = 3.75  # $3.75 per 1M output tokens
+FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"]
+INPUT_COST_PER_1M = 0.30   # $0.30 per 1M input tokens (gemini-3.5-flash-lite)
+OUTPUT_COST_PER_1M = 2.50  # $2.50 per 1M output tokens (gemini-3.5-flash-lite)
 
 BASE_SYSTEM_PROMPT = """
 You are PyTutor, an encouraging, patient AI tutor for introductory Python programming students.
@@ -122,19 +122,32 @@ if user_input := st.chat_input("Ask a Python question, paste code to debug, or r
 
     with st.chat_message("assistant"):
         with st.spinner(f"Running {active_mode.upper()} module..."):
-            # Pre-count prompt tokens using Gemini's built-in tokenizer
-            token_check = client.models.count_tokens(model=MODEL_NAME, contents=contents)
-            pre_count = token_check.total_tokens
+            response = None
+            used_model = FALLBACK_MODELS[0]
+            last_error = None
 
-            response = client.models.generate_content(
-                model=MODEL_NAME,
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_instruction,
-                    temperature=0.4
-                )
-            )
+            for candidate_model in FALLBACK_MODELS:
+                try:
+                    response = client.models.generate_content(
+                        model=candidate_model,
+                        contents=contents,
+                        config=types.GenerateContentConfig(
+                            system_instruction=system_instruction,
+                            temperature=0.4
+                        )
+                    )
+                    used_model = candidate_model
+                    break
+                except Exception as e:
+                    last_error = e
+                    continue
+
+            if response is None:
+                st.error(f"All models are temporarily busy. Please try again in a few seconds. ({last_error})")
+                st.stop()
+
             reply = response.text
+
 
             in_tokens = response.usage_metadata.prompt_token_count or pre_count
             out_tokens = response.usage_metadata.candidates_token_count or 0
