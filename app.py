@@ -9,7 +9,7 @@ load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 # Model configuration (Gemini 3.8 Flash standard paid-tier rates for cost analysis)
-MODEL_NAME = "gemini-3.8-flash"
+MODEL_NAME = "gemini-2.5-flash"
 INPUT_COST_PER_1M = 0.75   # $0.75 per 1M input tokens
 OUTPUT_COST_PER_1M = 3.75  # $3.75 per 1M output tokens
 
